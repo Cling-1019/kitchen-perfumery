@@ -1,30 +1,34 @@
-"""kitchen-perfumery: writes the entry line to entry.txt and echoes it."""
-
 import os
+from pathlib import Path
 
-LINE = (
-    'La Vie-inspired kitchen blend (original, public notes only), 100 g '
-    'total.' + "\n"
-    "Weigh: perfumer's alcohol 76 g, dipropylene glycol 8 g, blackcurrant "
-    'bud absolute 1.2 g, pear accord 2.5 g, iris butter 1.8 g, jasmine '
-    'absolute 2 g, orange blossom absolute 1 g, praline accord 2.5 g, '
-    'vanilla absolute 2 g, patchouli oil 1.5 g, tonka bean absolute 1.5 g.' + "\n"
-    'Mix: dissolve the absolutes and iris butter in the glycol in a clean '
-    'glass bottle, add the accords and patchouli, then the alcohol. Cap, '
-    'shake 30 seconds, rest 24 hours in the dark, shake again.' + "\n"
-    'Macerate 3 weeks in the dark, shaking every few days; chill overnight, '
-    'filter through a coffee filter into a spray bottle.' + "\n"
-    'Safety: patch-test on the inner elbow and wait 24 hours before '
-    'wearing; stop if it itches or reddens.'
-)
+RECIPE = {
+    "top": [("blackcurrant", 8), ("pear", 7)],
+    "heart": [("iris", 15), ("jasmine", 12), ("orange blossom", 8)],
+    "base": [("praline", 18), ("vanilla", 14), ("patchouli", 8), ("tonka", 10)],
+}
 
 
-def main() -> None:
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(LINE + "\n")
-    print(LINE)
+def build_entry():
+    total = sum(g for notes in RECIPE.values() for _, g in notes)
+    lines = [f"Kitchen Perfumery: Sweet Iris, inspired by La Vie Est Belle ({total}g total)"]
+    for layer, notes in RECIPE.items():
+        parts = ", ".join(f"{name} {grams}g" for name, grams in notes)
+        lines.append(f"{layer.capitalize()}: {parts}")
+    lines.append(
+        "Warm the praline gently, stir base notes into perfumer's alcohol, add heart, then top; "
+        "cap tightly and macerate 14 days in a dark cupboard, shaking gently daily. "
+        "Rest 2 more days, strain if cloudy, decant into a clean spray bottle."
+    )
+    lines.append("Patch-test on inner elbow for 24 hours before wearing; stop if irritated.")
+    return "\n".join(lines)
+
+
+def main():
+    text = build_entry()
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(text, encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
